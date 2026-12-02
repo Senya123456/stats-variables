@@ -381,10 +381,6 @@ table.mini th { background: var(--bg); }
 .bins-row { display: grid; grid-template-columns: 26px 1fr; gap: 8px; font-size: .88rem; margin-bottom: 6px; align-items: start; }
 .bins-l { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; display: grid; place-items: center; }
 
-/* geometric simulation */
-.trial-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; min-height: 28px; }
-.tchip { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--dim); color: var(--muted); font-weight: 700; font-size: .85rem; }
-.tchip.yes { background: var(--good); color: #fff; }
 
 /* formulas here use <sub>/<sup>, so lines flow as text instead of flex items */
 .calc .line { display: block; line-height: 1.9; }

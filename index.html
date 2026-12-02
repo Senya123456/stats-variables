@@ -10,13 +10,12 @@
   <header class="site-header">
     <div class="wrap">
       <h1>Random Variable Labs</h1>
-      <p class="tagline">AP Statistics Unit 4: types of variables, probability distributions, combining, binomial &amp; geometric.</p>
+      <p class="tagline">AP Statistics Unit 4: types of variables, probability distributions, transforming &amp; combining, binomial.</p>
       <nav class="tabs" role="tablist">
         <button role="tab" data-tab="types">Variable Types</button>
         <button role="tab" data-tab="discrete">Discrete Distributions</button>
         <button role="tab" data-tab="combine">Transform &amp; Combine</button>
         <button role="tab" data-tab="binomial">Binomial</button>
-        <button role="tab" data-tab="geometric">Geometric</button>
       </nav>
     </div>
   </header>
@@ -180,38 +179,6 @@
       <div class="card calc" id="bi-calc"></div>
     </section>
 
-    <!-- ============ GEOMETRIC ============ -->
-    <section class="lab" id="lab-geometric" role="tabpanel" hidden>
-      <div class="practice" id="geometric-practice"></div>
-      <div class="lab-head">
-        <p class="eyebrow">Simulation</p>
-        <h2>Geometric random variables</h2>
-        <p class="big-idea">X = the number of the trial on which the <b>first success</b> happens. No fixed n! <b>P(X = k) = (1−p)ᵏ⁻¹·p</b>, and the mean is <b>1/p</b>.</p>
-      </div>
-      <div class="lab-grid">
-        <aside class="card controls">
-          <label class="field">Context
-            <select id="ge-ctx"></select>
-          </label>
-          <label class="field">p (success) = <b id="ge-p-out"></b>
-            <input type="range" id="ge-p" min="0.05" max="0.95" step="0.01">
-          </label>
-          <label class="field">Find
-            <div class="row"><select id="ge-ev"></select><input id="ge-k" type="number" class="num-in" min="1"></div>
-          </label>
-          <hr>
-          <div class="row btns"><button class="btn primary" id="ge-sim">Run one trial</button><button class="btn ghost small" id="ge-reset">Clear</button></div>
-          <div class="trial-row" id="ge-trial"></div>
-          <p class="sim" id="ge-simtxt"></p>
-        </aside>
-        <div class="card stage">
-          <p class="context" id="ge-context"></p>
-          <div id="ge-chart"></div>
-          <p class="hint">Geometric distributions are always skewed right, and the most likely value is always X = 1.</p>
-        </div>
-      </div>
-      <div class="card calc" id="ge-calc"></div>
-    </section>
 
   </main>
 
@@ -223,7 +190,6 @@
   <script src="js/discrete.js"></script>
   <script src="js/combine.js"></script>
   <script src="js/binomial.js"></script>
-  <script src="js/geometric.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
