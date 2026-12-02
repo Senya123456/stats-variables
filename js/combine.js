@@ -66,6 +66,10 @@
       render(false);
     });
   });
+  // a and b: slider and number box stay in sync (typed values may go past the slider's range)
+  [['#cb-a-sl', '#cb-a', 'a'], ['#cb-b-sl', '#cb-b', 'b']].forEach(([sl, box, key]) => {
+    $(sl).addEventListener('input', (e) => { st[key] = +e.target.value; $(box).value = st[key]; render(false); });
+  });
   $('#cb-tx').onchange = (e) => { st.tx = e.target.value; render(); };
   $('#cb-x').onchange = (e) => { st.x = e.target.value; render(); };
   $('#cb-y').onchange = (e) => { st.y = e.target.value; render(); };
@@ -203,6 +207,8 @@
     $('#cb-ab').hidden = st.op !== 'lin';
     $('#cb-nrow').hidden = !['copies', 'times'].includes(st.op);
     if (sync) syncInputs();
+    if (Number.isFinite(st.a)) $('#cb-a-sl').value = st.a;
+    if (Number.isFinite(st.b)) $('#cb-b-sl').value = st.b;
     const err = inputError();
     if (err) { $('#cb-calc').innerHTML = `<h3>Calculation</h3><p class="note">${err}</p>`; return; }
     if (st.mode === 'transform') renderTransform(); else renderCombine();

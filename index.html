@@ -123,7 +123,8 @@
               <label><span>μ<sub>X</sub></span> <input type="number" step="any" id="cb-tmu"></label>
               <label><span>σ<sub>X</sub></span> <input type="number" step="any" min="0" id="cb-tsd"></label></div>
             <div class="field">Y = a + bX
-              <div class="row coef"><label>a <input type="number" step="any" id="cb-a"></label><label>b <input type="number" step="any" id="cb-b"></label></div>
+              <div class="slide-row"><span class="sl-name">a</span><input type="range" id="cb-a-sl" min="-50" max="50" step="1" aria-label="a slider"><input type="number" step="any" id="cb-a" aria-label="a"></div>
+              <div class="slide-row"><span class="sl-name">b</span><input type="range" id="cb-b-sl" min="-5" max="5" step="0.1" aria-label="b slider"><input type="number" step="any" id="cb-b" aria-label="b"></div>
             </div>
             <p class="hint" id="cb-tctx"></p>
           </div>
