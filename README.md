@@ -11,6 +11,6 @@ It is a companion to [Probability Labs](https://github.com/Senya123456/stats-pro
 | **Transform & Combine** | Start from a **mean & SD** (as AP problems give them) or from a full distribution. Y = a + bX, X ± Y, aX + bY, X₁ + … + Xₙ vs n·X. Bell-curve and right-triangle visuals show why variances add, plus the common mistakes. | 4.9 |
 | **Binomial** | n and p sliders, a BINS checklist (including the 10% condition), the pdf formula with C(n,k), `binompdf`/`binomcdf` calculator syntax, μ = np, σ = √(np(1−p)), and Large Counts. | 4.10, 4.11 |
 
-Every tab ends with a **Practice set** of 3, 5 or 10 questions, all shown at once. Each question has its own answer box, or choice buttons for classification questions, and a **Reroll** button. **Check all** grades the whole set and **New set** replaces every question. **Show me** loads a question into the lab above it.
+Every tab opens with a **problem set** of 3, 5 or 10 problems. A picker at the top shows each problem as not done (○), correct (✓) or wrong (✗). The problem box underneath has an answer box, **Show in lab ↓** (loads the problem into the simulation below), **Answer** and **Reroll**. Answers can be fractions, decimals, or percents. Classification questions use choice buttons.
 
 Link to a single lab with a hash, for example `index.html#binomial`.
