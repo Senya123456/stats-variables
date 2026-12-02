@@ -148,22 +148,57 @@ select:focus, input:focus, button:focus-visible { outline: 2px solid var(--accen
 .frac .d { padding: 0 3px; }
 .dec { color: var(--muted); font-size: .95rem; }
 
-/* ---------- practice ---------- */
-.p-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
-.p-head h3 { margin: 0; }
-.p-score { margin: 4px 0 8px; font-size: .95rem; }
-.p-list { margin: 0; padding-left: 26px; display: grid; gap: 10px; }
-.p-item { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-md); border-left-width: 4px; }
-.p-item::marker { font-weight: 700; color: var(--muted); }
-.p-item.ok { border-left-color: var(--good); }
-.p-item.no { border-left-color: var(--bad); }
-.practice .q { font-size: 1rem; margin: 0 0 8px; }
-.practice .row input { max-width: 170px; padding: 5px 8px; }
-.practice .reroll { margin-left: auto; }
-.practice .fb { margin-top: 8px; padding: 8px 14px; border-radius: var(--r-md); font-size: .95rem; }
-.practice .fb.good { background: var(--good-soft); }
-.practice .fb.bad { background: var(--bad-soft); }
-.practice .fb.show { background: var(--accent-soft); }
+/* ---------- problem area (top of each lab) ---------- */
+.problem-area { margin-bottom: 30px; }
+.p-top {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 8px 10px 8px 16px; margin-bottom: 12px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.p-top-l, .p-top-r { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.p-eyebrow { font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.p-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+.p-dot {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px 3px 4px; cursor: pointer;
+  border-radius: var(--pill); border: 1px solid var(--line); background: var(--card);
+  color: var(--muted); font: inherit; font-weight: 700; font-size: .88rem;
+}
+.p-dot svg { width: 22px; height: 22px; display: block; }
+.p-dot:hover { border-color: var(--accent); }
+.p-dot.cur { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); color: var(--ink); }
+.p-score { font-size: .88rem; color: var(--muted); }
+.p-score b { color: var(--good); }
+
+.p-box {
+  padding: 20px 24px 22px; border-radius: var(--radius); box-shadow: var(--shadow);
+  border: 2px solid var(--accent); background: linear-gradient(135deg, var(--accent-soft), var(--card) 70%);
+}
+.p-box.ok { border-color: var(--good); background: linear-gradient(135deg, var(--good-soft), var(--card) 70%); }
+.p-box.no { border-color: var(--bad); background: linear-gradient(135deg, var(--bad-soft), var(--card) 70%); }
+.p-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.p-status svg { width: 28px; height: 28px; display: block; color: var(--accent); }
+.p-num { font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.p-box.ok .p-num { color: var(--good); }
+.p-box.no .p-num { color: var(--bad); }
+.p-spacer { flex: 1; }
+.p-box .q { font-size: 1.2rem; line-height: 1.55; font-weight: 500; margin: 0 0 16px; }
+.p-box table.mini { margin-top: 10px; background: var(--card); }
+.p-ctrl { gap: 8px; }
+.p-ctrl .p-input, .p-ctrl .p-choices { display: inline-flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.p-ctrl input { max-width: 200px; font-size: 1rem; padding: 8px 14px; background: var(--card); }
+.choice { background: var(--card); }
+.choice.picked { border-color: var(--accent); background: var(--accent-soft); }
+.p-box .fb { margin-top: 12px; padding: 10px 14px; border-radius: var(--r-md); }
+.p-box .fb.good { background: var(--good-soft); }
+.p-box .fb.bad { background: var(--bad-soft); }
+.p-box .fb.show { background: var(--card); border: 1px solid var(--line); }
+
+/* simulation section label */
+.lab-head .eyebrow {
+  display: inline-block; margin: 0 0 6px; padding: 2px 10px; border-radius: var(--pill);
+  font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+  background: var(--dim); color: var(--muted);
+}
 
 /* ---------- dice ---------- */
 .legend { display: flex; gap: 14px; font-size: .82rem; color: var(--muted); }
@@ -292,10 +327,6 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; backgro
 .mini-chart { margin-bottom: 6px; }
 .mini-title { font-weight: 600; font-size: .92rem; margin: 4px 0 -4px; }
 
-/* practice: multiple choice */
-.p-ctrl .p-input, .p-ctrl .p-choices { display: inline-flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.choice.picked { border-color: var(--accent); background: var(--accent-soft); }
-.practice table.mini { margin-top: 8px; }
 
 /* variable types */
 .flow { display: grid; gap: 8px; font-size: .9rem; }

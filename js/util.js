@@ -91,124 +91,140 @@
   };
 
   /**
-   * Practice set: N questions shown at once, each with its own answer box and reroll.
-   * gen() -> { q: html, ans: Frac|number, solution: html, show?: fn }
+   * Problem set shown at the top of a lab: a numbered picker with status icons
+   * (○ not done, ✓ correct, ✗ wrong) and one problem box for the selected problem.
+   * gen() -> { q: html, ans: Frac|number|choiceIndex, solution: html, choices?: [html], tol?: number, show?: fn }
    */
+  const ICON = {
+    todo: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--good)"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    no: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--bad)"/><path d="M8 8l8 8M16 8l-8 8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>',
+  };
+  const statusOf = (it) => (it.state === true ? 'ok' : it.state === false ? 'no' : 'todo');
+  const STATUS_TXT = { todo: 'not answered', ok: 'correct', no: 'wrong' };
+
   function practice(container, gen) {
-    let n = 5, items = [];
+    let n = 5, items = [], cur = 0;
+    container.classList.add('problem-area');
     container.innerHTML = `
-      <div class="p-head">
-        <h3>Practice set</h3>
-        <div class="row">
-          <span class="hint" style="margin:0">Questions</span>
-          <div class="seg p-count"></div>
-          <button class="btn small" data-a="checkall">Check all</button>
-          <button class="btn small primary" data-a="newset">New set</button>
+      <div class="p-top">
+        <div class="p-top-l">
+          <span class="p-eyebrow">Problems</span>
+          <div class="p-nav" role="tablist" aria-label="choose a problem"></div>
+        </div>
+        <div class="p-top-r">
+          <span class="p-score"></span>
+          <div class="seg p-count" title="number of problems"></div>
+          <button class="btn small" data-a="newset">New set</button>
         </div>
       </div>
-      <p class="p-score" hidden></p>
-      <ol class="p-list"></ol>`;
-    const list = $('.p-list', container), score = $('.p-score', container);
-
-    // avoid repeating a question already in the set
-    function fresh(except) {
-      const taken = new Set(items.filter((it) => it !== except).map((it) => it.q.q));
-      let g;
-      for (let i = 0; i < 25; i++) { g = gen(); if (!taken.has(g.q)) break; }
-      return g;
-    }
-
-    function makeItem() {
-      const li = document.createElement('li');
-      li.className = 'p-item';
-      li.innerHTML = `
+      <div class="p-box">
+        <div class="p-head">
+          <span class="p-status"></span>
+          <span class="p-num"></span>
+          <span class="p-spacer"></span>
+          <button class="btn small ghost" data-a="prev" aria-label="previous problem">‹ Prev</button>
+          <button class="btn small ghost" data-a="next" aria-label="next problem">Next ›</button>
+        </div>
         <p class="q"></p>
         <div class="row p-ctrl">
           <span class="p-input">
             <input type="text" placeholder="e.g. 0.25 or 1/4" aria-label="your answer">
-            <button class="btn small primary" data-a="check">Check</button>
+            <button class="btn primary" data-a="check">Check</button>
           </span>
           <span class="p-choices"></span>
-          <button class="btn small" data-a="show">Show me</button>
+          <span class="p-spacer"></span>
+          <button class="btn small" data-a="show">Show in lab ↓</button>
           <button class="btn small ghost" data-a="reveal">Answer</button>
-          <button class="btn small ghost reroll" data-a="reroll" title="Swap for a different question">↻ Reroll</button>
+          <button class="btn small ghost" data-a="reroll" title="Swap for a different problem">↻ Reroll</button>
         </div>
-        <div class="fb" hidden></div>`;
-      const it = { li, q: null, state: null, pickIdx: null };
-      const inp = $('input', li), fb = $('.fb', li), chBox = $('.p-choices', li);
-      const say = (cls, html) => { fb.hidden = false; fb.className = 'fb ' + cls; fb.innerHTML = html; };
-      const grade = (ok) => {
-        it.state = ok;
-        li.classList.toggle('ok', ok); li.classList.toggle('no', !ok);
-        if (ok) say('good', `<b>Correct!</b> ${it.q.solution}`);
-        else say('bad', it.q.show ? 'Not quite. Try again, or press <b>Show me</b> to load it into the lab.' : 'Not quite. Try again, or press <b>Answer</b>.');
-      };
-      it.set = (g) => {
-        it.q = g; it.state = null; it.pickIdx = null;
-        $('.q', li).innerHTML = g.q;
-        inp.value = ''; fb.hidden = true;
-        li.classList.remove('ok', 'no');
-        $('[data-a=show]', li).hidden = !g.show;
-        $('.p-input', li).hidden = !!g.choices;
-        chBox.hidden = !g.choices;
-        chBox.innerHTML = '';
-        (g.choices || []).forEach((c, i) => {
-          const b = document.createElement('button');
-          b.className = 'btn small choice'; b.type = 'button'; b.innerHTML = c;
-          b.onclick = () => {
-            it.pickIdx = i;
-            chBox.querySelectorAll('.choice').forEach((x, j) => x.classList.toggle('picked', j === i));
-            grade(i === g.ans); updateScore();
-          };
-          chBox.appendChild(b);
-        });
-      };
-      it.check = (quiet) => {
-        if (it.q.choices) { if (it.pickIdx !== null) grade(it.pickIdx === it.q.ans); return; }
-        const x = parseAnswer(inp.value);
-        if (x === null) {
-          if (!quiet) say('bad', 'Type a number: a decimal, a fraction (like 3/8), or a percent.');
-          it.state = null; li.classList.remove('ok', 'no'); return;
-        }
-        const ansV = it.q.ans instanceof Frac ? it.q.ans.v : it.q.ans;
-        grade(close(x, ansV, it.q.tol));
-      };
-      $('[data-a=check]', li).onclick = () => { it.check(); updateScore(); };
-      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { it.check(); updateScore(); } });
-      $('[data-a=reveal]', li).onclick = () => say('show', it.q.solution);
-      $('[data-a=reroll]', li).onclick = () => { it.set(fresh(it)); updateScore(); };
-      $('[data-a=show]', li).onclick = () => {
-        it.q.show();
-        say('show', 'Loaded into the lab above. Look at the picture and the calculation, then try your answer.');
-        container.closest('.lab').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      };
-      return it;
+        <div class="fb" hidden></div>
+      </div>`;
+    const nav = $('.p-nav', container), box = $('.p-box', container);
+    const inp = $('input', box), fb = $('.fb', box), chBox = $('.p-choices', box);
+
+    function fresh(except) {
+      const taken = new Set(items.filter((it) => it !== except && it.q).map((it) => it.q.q));
+      let g;
+      for (let i = 0; i < 25; i++) { g = gen(); if (!taken.has(g.q)) break; }
+      return g;
+    }
+    const blank = (it, g) => Object.assign(it, { q: g, state: null, text: '', pick: null, fb: null });
+
+    function renderNav() {
+      nav.innerHTML = items.map((it, i) => {
+        const s = statusOf(it);
+        return `<button class="p-dot ${s} ${i === cur ? 'cur' : ''}" data-i="${i}" role="tab" aria-selected="${i === cur}"
+          title="Problem ${i + 1}: ${STATUS_TXT[s]}" aria-label="Problem ${i + 1}, ${STATUS_TXT[s]}">${ICON[s]}<span>${i + 1}</span></button>`;
+      }).join('');
+      nav.querySelectorAll('.p-dot').forEach((b) => { b.onclick = () => select(+b.dataset.i); });
+      const right = items.filter((it) => it.state === true).length;
+      const wrong = items.filter((it) => it.state === false).length;
+      $('.p-score', container).innerHTML = `<b>${right}</b>/${items.length} correct${wrong ? ` · ${wrong} to fix` : ''}`;
     }
 
-    function updateScore() {
-      const done = items.filter((it) => it.state !== null);
-      if (!done.length) { score.hidden = true; return; }
-      const right = items.filter((it) => it.state === true).length;
-      score.hidden = false;
-      score.innerHTML = `Score: <b>${right} / ${items.length}</b> correct` + (done.length < items.length ? ` <span class="hint">(${items.length - done.length} unanswered)</span>` : '');
+    function renderBox() {
+      const it = items[cur], g = it.q, s = statusOf(it);
+      box.className = `p-box ${s}`;
+      $('.p-status', box).innerHTML = ICON[s];
+      $('.p-num', box).textContent = `Problem ${cur + 1} of ${items.length}`;
+      $('[data-a=prev]', box).disabled = cur === 0;
+      $('[data-a=next]', box).disabled = cur === items.length - 1;
+      $('.q', box).innerHTML = g.q;
+      $('[data-a=show]', box).hidden = !g.show;
+      $('.p-input', box).hidden = !!g.choices;
+      chBox.hidden = !g.choices;
+      inp.value = it.text;
+      chBox.innerHTML = '';
+      (g.choices || []).forEach((c, i) => {
+        const b = document.createElement('button');
+        b.className = 'btn choice' + (it.pick === i ? ' picked' : ''); b.type = 'button'; b.innerHTML = c;
+        b.onclick = () => { it.pick = i; grade(it, i === g.ans); };
+        chBox.appendChild(b);
+      });
+      if (it.fb) { fb.hidden = false; fb.className = 'fb ' + it.fb[0]; fb.innerHTML = it.fb[1]; } else fb.hidden = true;
     }
+    const say = (it, cls, html) => { it.fb = [cls, html]; renderBox(); };
+    function grade(it, ok) {
+      it.state = ok;
+      say(it, ok ? 'good' : 'bad', ok ? `<b>Correct!</b> ${it.q.solution}`
+        : `Not quite. Try again${it.q.show ? ', or press <b>Show in lab</b> to explore it below' : ', or press <b>Answer</b>'}.`);
+      renderNav();
+    }
+    function check() {
+      const it = items[cur];
+      if (it.q.choices) return;
+      const x = parseAnswer(inp.value);
+      if (x === null) return say(it, 'bad', 'Type a number: a decimal, a fraction (like 3/8), or a percent.');
+      const ansV = it.q.ans instanceof Frac ? it.q.ans.v : it.q.ans;
+      grade(it, close(x, ansV, it.q.tol));
+    }
+    function select(i) { cur = Math.max(0, Math.min(items.length - 1, i)); renderNav(); renderBox(); }
+
+    inp.addEventListener('input', () => { items[cur].text = inp.value; });
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
+    $('[data-a=check]', box).onclick = check;
+    $('[data-a=prev]', box).onclick = () => select(cur - 1);
+    $('[data-a=next]', box).onclick = () => select(cur + 1);
+    $('[data-a=reveal]', box).onclick = () => say(items[cur], 'show', items[cur].q.solution);
+    $('[data-a=reroll]', box).onclick = () => { const it = items[cur]; blank(it, fresh(it)); renderNav(); renderBox(); };
+    $('[data-a=show]', box).onclick = () => {
+      const it = items[cur];
+      it.q.show();
+      say(it, 'show', 'Loaded into the lab below. Look at the picture and the calculation, then come back and answer.');
+      const target = container.closest('.lab').querySelector('.lab-grid') || container;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
 
     function newSet() {
       items = [];
-      list.innerHTML = '';
-      for (let i = 0; i < n; i++) {
-        const it = makeItem();
-        items.push(it);          // push first so fresh() sees earlier questions
-        it.set(fresh(it));
-        list.appendChild(it.li);
-      }
-      updateScore();
+      for (let i = 0; i < n; i++) { const it = {}; items.push(it); blank(it, fresh(it)); }
+      cur = 0; renderNav(); renderBox();
     }
     function renderCount() {
       seg($('.p-count', container), [[3, '3'], [5, '5'], [10, '10']], n, (v) => { n = v; renderCount(); newSet(); });
     }
     $('[data-a=newset]', container).onclick = newSet;
-    $('[data-a=checkall]', container).onclick = () => { items.forEach((it) => it.check(true)); updateScore(); };
     renderCount();
     newSet();
   }
