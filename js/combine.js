@@ -1,7 +1,7 @@
 /* Lab 3: linear transformations (Y = a + bX) and combining independent random variables.
    Start from a mean & SD (typical AP problems) or from a full discrete distribution. */
 (function () {
-  const { $, rand, pick, seg, practice, fmt, histogram, curves, sdTriangle } = PL;
+  const { $, rand, pick, seg, practice, fmt, histogram, curves, sdTriangle, niceDomain } = PL;
 
   const LIB = {
     tickets: { name: 'Tickets sold by a booth in an hour', d: [[0, 0.1], [1, 0.2], [2, 0.3], [3, 0.25], [4, 0.15]] },
@@ -98,6 +98,17 @@
     return null;
   }
 
+  /* Keep the transform view's axis steady: X stays put while a and b move Y.
+     The axis only changes when X itself changes, Y would leave the view,
+     or everything has shrunk into a small corner of it. */
+  let tAxis = null, tAxisKey = '';
+  function steadyAxis(key, lo, hi) {
+    const fits = tAxis && lo >= tAxis[0] && hi <= tAxis[1];
+    const tooRoomy = tAxis && (hi - lo) < 0.25 * (tAxis[1] - tAxis[0]);
+    if (key !== tAxisKey || !fits || tooRoomy) { tAxis = niceDomain(lo, hi, 0.3); tAxisKey = key; }   // extra headroom so small slider moves fit
+    return tAxis;
+  }
+
   /* ---------- transform: Y = a + bX ---------- */
   function renderTransform() {
     const { a, b } = st;
@@ -106,12 +117,16 @@
     if (st.src === 'dist') {
       const X = LIB[st.tx].d, Y = scale(X, b).map(([y, p]) => [y + a, p]);
       SX = stats(X); SY = stats(Y);
-      drawDists([{ title: `X: ${LIB[st.tx].name}`, d: X, color: 'var(--series-1)' }, { title: eq, d: Y, color: 'var(--series-2)' }]);
+      const vals = [...X, ...Y].map(([v]) => v).concat([SX.mu - SX.sd, SX.mu + SX.sd, SY.mu - SY.sd, SY.mu + SY.sd]);
+      const half = 0.5 * Math.max(1, Math.abs(b));
+      const axis = steadyAxis(`dist|${st.tx}`, Math.min(...vals) - half, Math.max(...vals) + half);
+      drawDists([{ title: `X: ${LIB[st.tx].name}`, d: X, color: 'var(--series-1)' }, { title: eq, d: Y, color: 'var(--series-2)' }], axis);
     } else {
       SX = { mu: st.tmu, sd: st.tsd, vr: st.tsd ** 2 };
       SY = { mu: a + b * st.tmu, sd: Math.abs(b) * st.tsd, vr: b * b * st.tsd ** 2 };
       $('#cb-charts').innerHTML = '<div id="cb-curves"></div><p class="hint">Curves are drawn bell-shaped just to show center (dot) and spread (bracket = 1σ). The rules work for any shape.</p>';
-      curves($('#cb-curves'), [{ title: 'X', color: 'var(--series-1)', mu: SX.mu, sd: SX.sd }, { title: eq, color: 'var(--series-2)', mu: SY.mu, sd: SY.sd }]);
+      const axis = steadyAxis(`stats|${st.tmu}|${st.tsd}`, Math.min(SX.mu - 3.5 * SX.sd, SY.mu - 3.5 * SY.sd), Math.max(SX.mu + 3.5 * SX.sd, SY.mu + 3.5 * SY.sd));
+      curves($('#cb-curves'), [{ title: 'X', color: 'var(--series-1)', mu: SX.mu, sd: SX.sd }, { title: eq, color: 'var(--series-2)', mu: SY.mu, sd: SY.sd }], { domain: axis });
     }
     $('#cb-tctx').innerHTML = st.src === 'stats'
       ? 'Try a textbook example: X = temperature in °C with μ = 20, σ = 5, converted to °F with a = 32, b = 1.8.'
@@ -185,14 +200,14 @@
     $('#cb-calc').innerHTML = h;
   }
 
-  function drawDists(items) {
+  function drawDists(items, axis) {
     const all = items.flatMap((it) => it.d.map(([x]) => x));
-    const dom = [Math.min(...all), Math.max(...all)];
+    const dom = axis || [Math.min(...all), Math.max(...all)];
     const box = $('#cb-charts');
     box.innerHTML = items.map((it, i) => `<div class="mini-chart"><div class="mini-title">${sw(it.color)}${it.title}</div><div id="cb-c${i}"></div></div>`).join('');
     items.forEach((it, i) => {
       const S = stats(it.d);
-      histogram($(`#cb-c${i}`), { xs: it.d.map(([x]) => x), ps: it.d.map(([, p]) => p), color: it.color, domain: dom, mean: S.mu, sd: S.sd, height: 200, label: it.title });
+      histogram($(`#cb-c${i}`), { xs: it.d.map(([x]) => x), ps: it.d.map(([, p]) => p), color: it.color, domain: dom, fixed: !!axis, mean: S.mu, sd: S.sd, height: 200, label: it.title });
     });
   }
 

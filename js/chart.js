@@ -22,9 +22,11 @@
     for (let i = 1; i < sorted.length; i++) if (sorted[i] - sorted[i - 1] > 1e-9) minGap = Math.min(minGap, sorted[i] - sorted[i - 1]);
     if (!Number.isFinite(minGap)) minGap = 1;
     let [lo, hi] = o.domain || [sorted[0], sorted[sorted.length - 1]];
-    if (hasMean && o.sd) { lo = Math.min(lo, o.mean - o.sd); hi = Math.max(hi, o.mean + o.sd); }
-    const pad = Math.max(minGap * 0.6, (hi - lo) * 0.04, 0.5);
-    lo -= pad; hi += pad;
+    if (!o.fixed) {   // fixed: use the given axis exactly, so stacked charts line up and stay put
+      if (hasMean && o.sd) { lo = Math.min(lo, o.mean - o.sd); hi = Math.max(hi, o.mean + o.sd); }
+      const pad = Math.max(minGap * 0.6, (hi - lo) * 0.04, 0.5);
+      lo -= pad; hi += pad;
+    }
     const sx = (v) => padL + ((v - lo) / (hi - lo)) * (W - padL - padR);
     const gapPx = (minGap / (hi - lo)) * (W - padL - padR);
     const bw = Math.max(3, Math.min(24, gapPx * 0.72));
@@ -109,10 +111,11 @@
    * Stacked bell curves on one shared axis, for when only μ and σ are known.
    * rows: [{ title, color, mu, sd }]
    */
-  function curves(el, rows) {
+  function curves(el, rows, o = {}) {
     const W = 640, RH = 96, padL = 16, padR = 16, padT = 8, axisH = 30;
     const H = padT + rows.length * RH + axisH;
     let lo = Math.min(...rows.map((r) => r.mu - 3 * r.sd)), hi = Math.max(...rows.map((r) => r.mu + 3 * r.sd));
+    if (o.domain) [lo, hi] = o.domain;
     if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
     const sx = (v) => padL + ((v - lo) / (hi - lo)) * (W - padL - padR);
     let g = '';
@@ -171,6 +174,16 @@
     el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="right triangle: legs ${fmt(legA, 3)} and ${fmt(legB, 3)}, hypotenuse ${fmt(c, 3)}">${g}</svg>`;
   }
 
+  /** round a range outward to tidy tick values, with a little breathing room */
+  function niceDomain(lo, hi, padFrac = 0.08) {
+    if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
+    const pad = (hi - lo) * padFrac;
+    const raw = (hi - lo + 2 * pad) / 6, mag = 10 ** Math.floor(Math.log10(raw));
+    const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((x) => x >= raw);
+    return [Math.floor((lo - pad) / step) * step, Math.ceil((hi + pad) / step) * step];
+  }
+
+  PL.niceDomain = niceDomain;
   PL.histogram = histogram;
   PL.curves = curves;
   PL.sdTriangle = sdTriangle;
