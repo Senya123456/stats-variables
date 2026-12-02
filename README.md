@@ -8,7 +8,7 @@ It is a companion to [Probability Labs](https://github.com/Senya123456/stats-pro
 | --- | --- | --- |
 | **Variable Types** | Sort variables into categorical, discrete and continuous with a two-question flowchart. Covers number-as-label traps such as zip codes and jersey numbers. | 1.2, 4.7 |
 | **Discrete Distributions** | Edit a probability distribution (with a validity check and a missing-probability helper). The mean is shown as the balance point of the histogram, with μ ± σ. Shaded event probabilities and AP-style interpretations. | 4.7, 4.8 |
-| **Transform & Combine** | Y = a + bX shown side by side with X. X ± Y, X₁ + X₂ vs 2X, built by multiplying out every pair of outcomes. "Variances add" and the common mistakes. | 4.9 |
+| **Transform & Combine** | Start from a **mean & SD** (as AP problems give them) or from a full distribution. Y = a + bX, X ± Y, aX + bY, X₁ + … + Xₙ vs n·X. Bell-curve and right-triangle visuals show why variances add, plus the common mistakes. | 4.9 |
 | **Binomial** | n and p sliders, a BINS checklist (including the 10% condition), the pdf formula with C(n,k), `binompdf`/`binomcdf` calculator syntax, μ = np, σ = √(np(1−p)), and Large Counts. | 4.10, 4.11 |
 
 Every tab ends with a **Practice set** of 3, 5 or 10 questions, all shown at once. Each question has its own answer box, or choice buttons for classification questions, and a **Reroll** button. **Check all** grades the whole set and **New set** replaces every question. **Show me** loads a question into the lab above it.

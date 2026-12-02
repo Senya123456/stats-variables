@@ -113,30 +113,45 @@
           <label class="field">Mode
             <div class="seg" id="cb-mode"></div>
           </label>
+          <label class="field">Start from
+            <div class="seg" id="cb-src"></div>
+          </label>
+          <hr>
           <div id="cb-transform">
-            <label class="field">X
-              <select id="cb-tx"></select>
-            </label>
-            <label class="field">Y = a + bX: a = <b id="cb-a-out"></b>
-              <input type="range" id="cb-a" min="-30" max="30" step="1">
-            </label>
-            <label class="field">b = <b id="cb-b-out"></b>
-              <input type="range" id="cb-b" min="-4" max="5" step="0.5">
-            </label>
+            <div class="src-dist"><label class="field">X <select id="cb-tx"></select></label></div>
+            <div class="src-stats stat-row"><span class="sw" style="background:var(--series-1)"></span><b>X</b>
+              <label><span>μ<sub>X</sub></span> <input type="number" step="any" id="cb-tmu"></label>
+              <label><span>σ<sub>X</sub></span> <input type="number" step="any" min="0" id="cb-tsd"></label></div>
+            <div class="field">Y = a + bX
+              <div class="row coef"><label>a <input type="number" step="any" id="cb-a"></label><label>b <input type="number" step="any" id="cb-b"></label></div>
+            </div>
             <p class="hint" id="cb-tctx"></p>
           </div>
           <div id="cb-combine" hidden>
-            <label class="field">X <select id="cb-x"></select></label>
-            <label class="field">Y <select id="cb-y"></select></label>
+            <div class="src-dist">
+              <label class="field">X <select id="cb-x"></select></label>
+              <label class="field cb-yfield">Y <select id="cb-y"></select></label>
+            </div>
+            <div class="src-stats">
+              <div class="stat-row"><span class="sw" style="background:var(--series-1)"></span><b>X</b>
+                <label><span>μ<sub>X</sub></span> <input type="number" step="any" id="cb-mx"></label>
+                <label><span>σ<sub>X</sub></span> <input type="number" step="any" min="0" id="cb-sx"></label></div>
+              <div class="stat-row cb-yfield"><span class="sw" style="background:var(--series-2)"></span><b>Y</b>
+                <label><span>μ<sub>Y</sub></span> <input type="number" step="any" id="cb-my"></label>
+                <label><span>σ<sub>Y</sub></span> <input type="number" step="any" min="0" id="cb-sy"></label></div>
+            </div>
             <label class="field">Combination
               <select id="cb-op">
                 <option value="sum">X + Y</option>
                 <option value="diff">X − Y</option>
-                <option value="two">X₁ + X₂ (two independent copies of X)</option>
-                <option value="double">2X (one value of X, doubled)</option>
+                <option value="lin">aX + bY</option>
+                <option value="copies">X₁ + X₂ + … + Xₙ (n independent values)</option>
+                <option value="times">n·X (one value, multiplied)</option>
               </select>
             </label>
-            <p class="hint">X and Y are independent, so every pair of outcomes is multiplied together to build the new distribution.</p>
+            <div class="row coef" id="cb-ab"><label>a <input type="number" step="any" id="cb-ca"></label><label>b <input type="number" step="any" id="cb-cb"></label></div>
+            <div class="row coef" id="cb-nrow"><label>n <input type="number" min="2" max="5" step="1" id="cb-n"></label></div>
+            <p class="hint">X and Y are assumed <b>independent</b>. That’s what lets the variances add.</p>
           </div>
         </aside>
         <div class="card stage">

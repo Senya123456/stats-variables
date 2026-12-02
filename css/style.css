@@ -385,3 +385,10 @@ table.mini th { background: var(--bg); }
 /* formulas here use <sub>/<sup>, so lines flow as text instead of flex items */
 .calc .line { display: block; line-height: 1.9; }
 .calc .line .frac { vertical-align: middle; }
+
+/* transform & combine: mean / SD and coefficient inputs */
+.stat-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; font-size: .92rem; }
+.stat-row .sw { margin-right: 0; }
+.stat-row label, .coef label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: .9rem; }
+.stat-row input, .coef input { width: 86px; }
+.coef { margin: 6px 0 12px; gap: 14px; }
