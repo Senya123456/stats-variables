@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Random Variable Labs</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <h1>Random Variable Labs</h1>
+      <p class="tagline">AP Statistics Unit 4: types of variables, probability distributions, combining, binomial &amp; geometric.</p>
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="types">Variable Types</button>
+        <button role="tab" data-tab="discrete">Discrete Distributions</button>
+        <button role="tab" data-tab="combine">Transform &amp; Combine</button>
+        <button role="tab" data-tab="binomial">Binomial</button>
+        <button role="tab" data-tab="geometric">Geometric</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- ============ TYPES ============ -->
+    <section class="lab" id="lab-types" role="tabpanel" hidden>
+      <div class="lab-head">
+        <h2>What kind of variable is it?</h2>
+        <p class="big-idea"><b>Categorical</b> variables put individuals into groups. <b>Quantitative</b> variables are numbers you can do arithmetic with. Quantitative variables are <b>discrete</b> (countable, with gaps) or <b>continuous</b> (any value in an interval).</p>
+      </div>
+      <div class="lab-grid">
+        <aside class="card controls">
+          <h3 class="sub" style="margin-top:0">Ask two questions</h3>
+          <div class="flow" id="ty-flow">
+            <div class="fq" data-node="q1">Does it make sense to <b>average</b> it?<br><span class="hint">(Is it a measured or counted amount?)</span></div>
+            <div class="fsplit">
+              <div class="fbranch"><span class="fno">No</span><div class="fleaf cat" data-node="cat">Categorical</div></div>
+              <div class="fbranch"><span class="fyes">Yes</span><div class="fq small" data-node="q2">Can you <b>list</b> the possible values (count them)?</div>
+                <div class="fsplit">
+                  <div class="fbranch"><span class="fyes">Yes</span><div class="fleaf disc" data-node="disc">Discrete</div></div>
+                  <div class="fbranch"><span class="fno">No</span><div class="fleaf cont" data-node="cont">Continuous</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="hint">Watch out: numbers aren’t always quantitative. A zip code or jersey number is just a <b>label</b>.</p>
+        </aside>
+        <div class="card stage">
+          <div class="sorter">
+            <p class="hint" style="margin:0">Variable <span id="ty-count"></span></p>
+            <div class="var-card" id="ty-card"></div>
+            <div class="row btns sort-btns">
+              <button class="btn sort cat" data-type="cat">Categorical</button>
+              <button class="btn sort disc" data-type="disc">Quantitative: discrete</button>
+              <button class="btn sort cont" data-type="cont">Quantitative: continuous</button>
+            </div>
+            <div class="ty-fb" id="ty-fb" hidden></div>
+            <div class="bins">
+              <div class="bin"><h4>Categorical</h4><div id="bin-cat"></div></div>
+              <div class="bin"><h4>Discrete</h4><div id="bin-disc"></div></div>
+              <div class="bin"><h4>Continuous</h4><div id="bin-cont"></div></div>
+            </div>
+            <div class="row btns"><button class="btn ghost small" id="ty-reset">Start over</button><span class="sim" id="ty-score" style="margin:0"></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card practice" id="types-practice"></div>
+    </section>
+
+    <!-- ============ DISCRETE ============ -->
+    <section class="lab" id="lab-discrete" role="tabpanel" hidden>
+      <div class="lab-head">
+        <h2>Discrete random variables</h2>
+        <p class="big-idea">A probability distribution lists every value of X and its probability (each between 0 and 1, <b>summing to 1</b>). The mean <b>μ = Σ x·P(x)</b> is the distribution’s <b>balance point</b>.</p>
+      </div>
+      <div class="lab-grid">
+        <aside class="card controls">
+          <label class="field">Example
+            <select id="dr-preset"></select>
+          </label>
+          <div class="field">Distribution
+            <table class="dist" id="dr-table"></table>
+            <div class="row btns"><button class="btn small" id="dr-add">+ value</button><button class="btn small ghost" id="dr-fill">Fill in missing P</button></div>
+            <div id="dr-valid"></div>
+          </div>
+          <hr>
+          <label class="field">Find the probability that
+            <div class="row"><select id="dr-ev"></select><input id="dr-k" type="number" class="num-in" step="any"><span id="dr-and" class="hint" style="margin:0">and</span><input id="dr-k2" type="number" class="num-in" step="any"></div>
+          </label>
+        </aside>
+        <div class="card stage">
+          <p class="context" id="dr-context"></p>
+          <div id="dr-chart"></div>
+          <p class="hint">The ▲ is the mean: the histogram would balance there. The bracket shows one standard deviation on each side.</p>
+        </div>
+      </div>
+      <div class="card calc" id="dr-calc"></div>
+      <div class="card practice" id="discrete-practice"></div>
+    </section>
+
+    <!-- ============ COMBINE ============ -->
+    <section class="lab" id="lab-combine" role="tabpanel" hidden>
+      <div class="lab-head">
+        <h2>Transforming &amp; combining random variables</h2>
+        <p class="big-idea">Means follow the arithmetic. For spread: multiplying scales σ by |b|, adding a constant changes nothing, and for independent X and Y, <b>variances add</b>, even for X − Y.</p>
+      </div>
+      <div class="lab-grid">
+        <aside class="card controls">
+          <label class="field">Mode
+            <div class="seg" id="cb-mode"></div>
+          </label>
+          <div id="cb-transform">
+            <label class="field">X
+              <select id="cb-tx"></select>
+            </label>
+            <label class="field">Y = a + bX: a = <b id="cb-a-out"></b>
+              <input type="range" id="cb-a" min="-30" max="30" step="1">
+            </label>
+            <label class="field">b = <b id="cb-b-out"></b>
+              <input type="range" id="cb-b" min="-4" max="5" step="0.5">
+            </label>
+            <p class="hint" id="cb-tctx"></p>
+          </div>
+          <div id="cb-combine" hidden>
+            <label class="field">X <select id="cb-x"></select></label>
+            <label class="field">Y <select id="cb-y"></select></label>
+            <label class="field">Combination
+              <select id="cb-op">
+                <option value="sum">X + Y</option>
+                <option value="diff">X − Y</option>
+                <option value="two">X₁ + X₂ (two independent copies of X)</option>
+                <option value="double">2X (one value of X, doubled)</option>
+              </select>
+            </label>
+            <p class="hint">X and Y are independent, so every pair of outcomes is multiplied together to build the new distribution.</p>
+          </div>
+        </aside>
+        <div class="card stage">
+          <div id="cb-charts"></div>
+        </div>
+      </div>
+      <div class="card calc" id="cb-calc"></div>
+      <div class="card practice" id="combine-practice"></div>
+    </section>
+
+    <!-- ============ BINOMIAL ============ -->
+    <section class="lab" id="lab-binomial" role="tabpanel" hidden>
+      <div class="lab-head">
+        <h2>Binomial random variables</h2>
+        <p class="big-idea">X = number of successes in a <b>fixed number n</b> of independent trials, each with the same success probability p. <b>P(X = k) = C(n,k)·pᵏ(1−p)ⁿ⁻ᵏ</b>.</p>
+      </div>
+      <div class="lab-grid">
+        <aside class="card controls">
+          <label class="field">Context
+            <select id="bi-ctx"></select>
+          </label>
+          <label class="field">n (trials) = <b id="bi-n-out"></b>
+            <input type="range" id="bi-n" min="1" max="30" step="1">
+          </label>
+          <label class="field">p (success) = <b id="bi-p-out"></b>
+            <input type="range" id="bi-p" min="0.01" max="0.99" step="0.01">
+          </label>
+          <label class="field">Find
+            <div class="row"><select id="bi-ev"></select><input id="bi-k" type="number" class="num-in"><span id="bi-and" class="hint" style="margin:0">and</span><input id="bi-k2" type="number" class="num-in"></div>
+          </label>
+          <hr>
+          <div class="bins-check" id="bi-bins"></div>
+        </aside>
+        <div class="card stage">
+          <p class="context" id="bi-context"></p>
+          <div id="bi-chart"></div>
+        </div>
+      </div>
+      <div class="card calc" id="bi-calc"></div>
+      <div class="card practice" id="binomial-practice"></div>
+    </section>
+
+    <!-- ============ GEOMETRIC ============ -->
+    <section class="lab" id="lab-geometric" role="tabpanel" hidden>
+      <div class="lab-head">
+        <h2>Geometric random variables</h2>
+        <p class="big-idea">X = the number of the trial on which the <b>first success</b> happens. No fixed n! <b>P(X = k) = (1−p)ᵏ⁻¹·p</b>, and the mean is <b>1/p</b>.</p>
+      </div>
+      <div class="lab-grid">
+        <aside class="card controls">
+          <label class="field">Context
+            <select id="ge-ctx"></select>
+          </label>
+          <label class="field">p (success) = <b id="ge-p-out"></b>
+            <input type="range" id="ge-p" min="0.05" max="0.95" step="0.01">
+          </label>
+          <label class="field">Find
+            <div class="row"><select id="ge-ev"></select><input id="ge-k" type="number" class="num-in" min="1"></div>
+          </label>
+          <hr>
+          <div class="row btns"><button class="btn primary" id="ge-sim">Run one trial</button><button class="btn ghost small" id="ge-reset">Clear</button></div>
+          <div class="trial-row" id="ge-trial"></div>
+          <p class="sim" id="ge-simtxt"></p>
+        </aside>
+        <div class="card stage">
+          <p class="context" id="ge-context"></p>
+          <div id="ge-chart"></div>
+          <p class="hint">Geometric distributions are always skewed right, and the most likely value is always X = 1.</p>
+        </div>
+      </div>
+      <div class="card calc" id="ge-calc"></div>
+      <div class="card practice" id="geometric-practice"></div>
+    </section>
+
+  </main>
+
+  <footer class="wrap foot">Random Variable Labs · made for AP Statistics · companion to <a href="https://senya123456.github.io/stats-probability/">Probability Labs</a></footer>
+
+  <script src="js/util.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/types.js"></script>
+  <script src="js/discrete.js"></script>
+  <script src="js/combine.js"></script>
+  <script src="js/binomial.js"></script>
+  <script src="js/geometric.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
